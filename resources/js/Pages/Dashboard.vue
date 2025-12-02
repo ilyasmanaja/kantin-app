@@ -59,6 +59,36 @@ const showAddMenu = ref(false);
 const handleImageUpload = (e) => form.image = e.target.files[0];
 const submitMenu = () => form.post(route('menu.store'), { onSuccess: () => { form.reset(); showAddMenu.value = false; } });
 const toggleMenu = (id) => useForm({}).post(route('menu.toggle', id), { preserveScroll: true });
+
+// Edit Menu Modal
+const showEditMenuModal = ref(false);
+const editingMenuId = ref(null);
+const editMenuForm = useForm({ name: '', price: '', image: null });
+
+const openEditMenu = (menu) => {
+    editingMenuId.value = menu.id;
+    editMenuForm.name = menu.name;
+    editMenuForm.price = menu.price;
+    editMenuForm.image = null;
+    showEditMenuModal.value = true;
+};
+
+const submitEditMenu = () => {
+    router.post(route('menu.update', editingMenuId.value), {
+        name: editMenuForm.name,
+        price: editMenuForm.price,
+        image: editMenuForm.image,
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showEditMenuModal.value = false;
+            editMenuForm.reset();
+            editingMenuId.value = null;
+        }
+    });
+};
+
+const handleEditImageUpload = (e) => editMenuForm.image = e.target.files[0];
 const deleteMenu = (id) => { if(confirm('Hapus menu?')) useForm({}).delete(route('menu.delete', id)); };
 
 const updateStatus = (orderId, status) => {
@@ -205,7 +235,7 @@ const formatDate = (dateString) => {
                             </div>
                             <div class="flex flex-col gap-2">
                                 <button @click="toggleMenu(menu.id)" :class="menu.is_available ? 'bg-green-500' : 'bg-gray-400'" class="px-3 py-1 rounded-full text-white text-xs font-bold w-16">{{ menu.is_available ? 'ON' : 'OFF' }}</button>
-                                <button @click="deleteMenu(menu.id)" class="text-red-500 hover:text-red-700 text-xs">Hapus</button>
+                                <button @click="openEditMenu(menu)" class="text-blue-500 hover:text-blue-700 text-xs font-semibold">Edit</button>
                             </div>
                         </div>
                     </div>
@@ -228,6 +258,50 @@ const formatDate = (dateString) => {
                     <div class="flex justify-end gap-2 pt-4">
                         <button type="button" @click="showEditCanteen = false" class="px-4 py-2 bg-gray-100 rounded-lg font-bold text-gray-600">Batal</button>
                         <PrimaryButton :disabled="editCanteenForm.processing">Simpan Perubahan</PrimaryButton>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Edit Menu -->
+        <div v-if="showEditMenuModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold">Edit Menu</h3>
+                    <button @click="showEditMenuModal = false" class="text-gray-400 hover:text-gray-600">&times;</button>
+                </div>
+                
+                <form @submit.prevent="submitEditMenu" class="space-y-4" enctype="multipart/form-data">
+                    <div>
+                        <InputLabel value="Nama Menu" />
+                        <TextInput v-model="editMenuForm.name" class="w-full" required />
+                    </div>
+                    <div>
+                        <InputLabel value="Harga" />
+                        <TextInput v-model="editMenuForm.price" type="number" class="w-full" required />
+                    </div>
+                    <div>
+                        <InputLabel value="Ganti Foto" />
+                        <input type="file" @change="handleEditImageUpload" class="mt-1 block w-full text-sm" />
+                    </div>
+                    <div class="flex justify-between gap-2 pt-4">
+                        <button 
+                            type="button" 
+                            @click="deleteMenu(editingMenuId)" 
+                            class="px-4 py-2 bg-red-50 text-red-600 rounded-lg font-bold text-sm hover:bg-red-100 border border-red-200"
+                        >
+                            Hapus Menu
+                        </button>
+                        <div class="flex gap-2">
+                            <button 
+                                type="button" 
+                                @click="showEditMenuModal = false" 
+                                class="px-4 py-2 bg-gray-100 rounded-lg font-bold text-gray-600"
+                            >
+                                Batal
+                            </button>
+                            <PrimaryButton :disabled="editMenuForm.processing">Simpan</PrimaryButton>
+                        </div>
                     </div>
                 </form>
             </div>

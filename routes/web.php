@@ -118,6 +118,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 3. MANAGEMEN MENU
     Route::post('/menu', [MenuController::class, 'store'])->name('menu.store');
     Route::post('/menu/{menu}/toggle', [MenuController::class, 'toggleAvailability'])->name('menu.toggle');
+    Route::put('/menu/{menu}', [MenuController::class, 'update'])->name('menu.update');
+    Route::post('/menu/{menu}', [MenuController::class, 'update'])->name('menu.update.post');
     Route::delete('/menu/{menu}', [MenuController::class, 'destroy'])->name('menu.delete');
 
     // 4. PROFILE USER

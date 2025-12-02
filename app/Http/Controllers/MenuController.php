@@ -50,14 +50,38 @@ class MenuController extends Controller
 
         return back(); // Kembali ke halaman sebelumnya
     }
-    
+
     // Hapus Menu
     public function destroy(Menu $menu)
     {
-         if ($menu->canteen_id !== Auth::user()->canteen->id) {
+        if ($menu->canteen_id !== Auth::user()->canteen->id) {
             abort(403);
         }
         $menu->delete();
+        return back();
+    }
+
+    public function update(Request $request, Menu $menu)
+    {
+        // Security Check - pastikan menu ini milik kantin si user
+        if ($menu->canteen_id !== Auth::user()->canteen->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
+        // Handle Image Upload
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('menus', 'public');
+            $validated['image'] = $path;
+        }
+
+        $menu->update($validated);
+
         return back();
     }
 }

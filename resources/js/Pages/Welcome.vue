@@ -13,7 +13,7 @@ defineProps({
         <div class="bg-yellow-400 p-6 rounded-b-3xl shadow-md sticky top-0 z-10">
             <div class="flex justify-between items-center">
                 <div>
-                    <h1 class="text-2xl font-bold text-white">Lapar, Pesan disini aja?</h1>
+                    <h1 class="text-2xl font-bold text-white">Lapar, Pesan disini aja</h1>
                     <p class="text-yellow-100 text-sm">Mau makan apa hari ini?</p>
                 </div>
             </div>
